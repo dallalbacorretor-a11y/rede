@@ -104,7 +104,7 @@ def pagina(cfg, *, titulo, descricao, caminho, modo, corpo, dados_js, cidade_atu
 </head>
 <body data-mode="{modo}">
 <header class="top"><div class="wrap">
-  <a class="brand" href="{pre or './'}">{e(cfg["marca"])}<small>Comparador de rede credenciada</small></a>
+  <a class="brand" href="{pre or './'}">{e(cfg["marca"])}<small>{"Comparador de rede credenciada" if cfg["_tem_marca"] else "Planos de saúde · PR, SC e Brasil"}</small></a>
   <nav class="nav" aria-label="Cidades">{nav}
     <a class="btn btn-wa btn-sm" href="#" data-lead="topo">{ICON_WA}<span>Cotação</span></a></nav>
 </div></header>
@@ -176,6 +176,8 @@ def modal(cfg, cidade):
 
 
 def json_ld(cfg, area):
+    if not cfg["_tem_marca"]:
+        return ""
     d = {"@context": "https://schema.org", "@type": "InsuranceAgency", "name": cfg["marca"],
          "areaServed": area, "description": cfg.get("slogan", "")}
     if cfg.get("dominio"):
@@ -341,7 +343,7 @@ def pagina_hub(cfg):
 </div></section>
 {passos(True)}"""
     area = [{"@type": "State", "name": "Paraná"}, {"@type": "State", "name": "Santa Catarina"}, {"@type": "Country", "name": "Brasil"}]
-    return pagina(cfg, titulo=f"Comparador de rede de planos de saúde · Curitiba, Joinville e Florianópolis | {cfg['marca']}",
+    return pagina(cfg, titulo="Comparador de rede de planos de saúde · Curitiba, Joinville e Florianópolis" + (f" | {cfg['marca']}" if cfg["_tem_marca"] else ""),
                   descricao="Compare a rede credenciada dos planos de saúde antes de contratar. Curitiba e região, Joinville, Florianópolis, Paraná, Santa Catarina e todo o Brasil.",
                   caminho="", modo="hub", corpo=corpo,
                   dados_js={"whatsapp": cfg["whatsapp"], "mensagem": cfg.get("mensagem_padrao"), "cidade": None, "rede": []},
@@ -367,6 +369,9 @@ def pagina_privacidade(cfg):
 
 def main():
     cfg = json.loads((RAIZ / "config" / "site.json").read_text(encoding="utf-8"))
+    tem_marca = bool((cfg.get("marca") or "").strip())
+    cfg["marca"] = cfg["marca"].strip() if tem_marca else "Comparador de Rede"
+    cfg["_tem_marca"] = tem_marca
     cfg["whatsapp"] = re.sub(r"\D", "", cfg.get("whatsapp") or "")
     if cfg["whatsapp"] and not cfg["whatsapp"].startswith("55"):
         cfg["whatsapp"] = "55" + cfg["whatsapp"]
