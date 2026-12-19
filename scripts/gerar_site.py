@@ -44,7 +44,7 @@ def ler_rede(cidade):
     faltando = [c for c in chaves if linhas and c not in linhas[0]]
     if faltando:
         sys.exit(f"ERRO: {caminho.name} não tem as colunas {faltando} (definidas em config/site.json)")
-    rede, ids = [], set()
+    rede, ids, brancos = [], set(), 0
     for n, r in enumerate(linhas, start=2):
         nome = (r.get("nome") or "").strip()
         if not nome:
@@ -64,6 +64,8 @@ def ler_rede(cidade):
             "e": (r.get("especialidades") or "").strip(),
             "p": [1 if (r.get(c) or "").strip().lower() in SIM else 0 for c in chaves],
         })
+        brancos += sum(1 for c in chaves if not (r.get(c) or "").strip())
+    cidade["_brancos"] = brancos
     return rede
 
 
@@ -242,6 +244,12 @@ def pagina_cidade(cfg, cidade):
     rede = ler_rede(cidade) if com_rede else []
     if com_rede and not rede:
         sys.exit(f"ERRO: {cidade['dados']} está vazio")
+    sugestoes = []
+    if com_rede and cidade["_brancos"]:
+        avisos.append(f"{cidade['nome']}: {cidade['_brancos']} células de plano em branco em {cidade['dados']}. "
+                      "A página fica no modo especialista até a planilha estar completa (use 1 = aceita, 0 = não aceita).")
+        sugestoes = [d["n"] for d in rede]
+        com_rede, rede = False, []
     nome, regiao = cidade["nome"], cidade["regiao"]
     n_hosp = sum(1 for d in rede if d["c"] == "Hospital")
     if com_rede:
@@ -272,7 +280,8 @@ def pagina_cidade(cfg, cidade):
         ph = "Digite o nome e toque Enter"
         aviso = f"""<p class="notice">O comparador automático de {e(nome)} está em atualização. Enquanto isso, a comparação é feita por um especialista, sem custo.</p>"""
         explorar = ""
-        avisos.append(f"{nome}: sem planilha de rede, página no modo consultoria (lista livre + WhatsApp)")
+        if not sugestoes:
+            avisos.append(f"{nome}: sem planilha de rede, página no modo consultoria (lista livre + WhatsApp)")
 
     muni = "".join(f"<span>{e(m)}</span>" for m in cidade["municipios"])
     corpo = f"""<section class="hero"><div class="wrap">
@@ -309,7 +318,8 @@ def pagina_cidade(cfg, cidade):
         desc = (f"Plano de saúde em {regiao} para você, sua família, MEI ou empresa. Diga quais hospitais você usa "
                 "e receba a comparação de rede e a cotação no WhatsApp.")
     dados_js = {"whatsapp": cfg["whatsapp"], "mensagem": cfg.get("mensagem_padrao"),
-                "cidade": {k: cidade[k] for k in ("slug", "nome", "regiao", "municipios", "operadoras")}, "rede": rede}
+                "cidade": {k: cidade[k] for k in ("slug", "nome", "regiao", "municipios", "operadoras")}, "rede": rede,
+                "sugestoes": sugestoes}
     area = [{"@type": "City", "name": m} for m in cidade["municipios"]]
     return pagina(cfg, titulo=titulo, descricao=desc, caminho=f"{cidade['slug']}/", modo="rede" if com_rede else "consultoria",
                   corpo=corpo, dados_js=dados_js, cidade_atual=cidade, extra_head=json_ld(cfg, area))
@@ -377,11 +387,21 @@ def main():
         cfg["whatsapp"] = "55" + cfg["whatsapp"]
     if not cfg["whatsapp"]:
         avisos.append("WhatsApp NÃO configurado em config/site.json: o botão só copia a mensagem. Preencha antes de divulgar.")
+    cfg["cidades"] = [c for c in cfg["cidades"] if c.get("ativo", True)]
+    if not cfg["cidades"]:
+        sys.exit("ERRO: nenhuma cidade ativa em config/site.json")
     for c in cfg["cidades"]:
         if c.get("dados") and not c.get("operadoras"):
             sys.exit(f"ERRO: {c['nome']} tem planilha mas nenhuma operadora em config/site.json")
 
-    arquivos = {"index.html": pagina_hub(cfg), "privacidade/index.html": pagina_privacidade(cfg)}
+    if len(cfg["cidades"]) == 1:
+        unica = cfg["cidades"][0]["slug"]
+        inicio = (f'<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><title>{e(cfg["marca"])}</title>'
+                  f'<meta http-equiv="refresh" content="0; url={unica}/"><link rel="canonical" href="{unica}/"></head>'
+                  f'<body><a href="{unica}/">Abrir o comparador</a></body></html>')
+    else:
+        inicio = pagina_hub(cfg)
+    arquivos = {"index.html": inicio, "privacidade/index.html": pagina_privacidade(cfg)}
     for c in cfg["cidades"]:
         arquivos[f"{c['slug']}/index.html"] = pagina_cidade(cfg, c)
     robots = "User-agent: *\nAllow: /\n"
@@ -396,6 +416,12 @@ def main():
         avisos.append("dominio vazio em config/site.json: sem sitemap.xml e sem link canônico (preencha quando tiver o endereço do site)")
     arquivos["robots.txt"] = robots
 
+    import shutil
+    ativos = {c["slug"] for c in cfg["cidades"]}
+    for pasta in SAIDA.iterdir():
+        if pasta.is_dir() and pasta.name not in ativos | {"assets", "privacidade"} and (pasta / "index.html").exists():
+            shutil.rmtree(pasta)
+            print("removido", pasta.relative_to(RAIZ), "(cidade desativada)")
     for rel, conteudo in arquivos.items():
         p = SAIDA / rel
         p.parent.mkdir(parents=True, exist_ok=True)

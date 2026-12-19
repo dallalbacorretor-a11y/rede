@@ -9,6 +9,10 @@ O site público fica em `publico/`. As ferramentas internas (`index.html`, `comp
   - **Sem planilha** (Curitiba e Florianópolis): o cliente monta a lista livre e envia ao especialista no WhatsApp.
 - `publico/privacidade/`: aviso de privacidade (LGPD).
 
+## Cidades no ar
+Cada cidade em `config/site.json` tem `"ativo": true` ou `false`. Hoje só Curitiba está ativa: a página inicial abre direto em Curitiba.
+Joinville e Florianópolis continuam configuradas. Para pôr de volta no ar, basta trocar para `true`.
+
 ## Antes de divulgar
 Preencha em `config/site.json`:
 - `whatsapp`: número com DDD, por exemplo `41999999999` (obrigatório).
@@ -32,6 +36,10 @@ Depois rode:
    - `"operadoras"`: a `chave` de cada operadora é igual ao nome da coluna dela na planilha
    - `"fontes"`: de onde a rede foi tirada e o mês
 4. Rode `python3 scripts/gerar_site.py`. A página muda sozinha para o modo comparador.
+
+Segurança: enquanto houver alguma célula de plano em branco, a cidade continua no modo especialista, e os nomes da planilha
+aparecem só como sugestões, sem dizer quais planos aceitam. Assim, uma planilha pela metade nunca mostra para o cliente que um
+plano "não atende" um hospital. Use 1 para aceita e 0 para não aceita.
 
 ## Métricas (opcional)
 Se o site tiver Google Analytics (gtag) ou Meta Pixel, os eventos `abrir_cotacao`, `enviar_whatsapp` e `Lead` já são registrados.

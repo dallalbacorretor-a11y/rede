@@ -7,6 +7,7 @@
   var CID = CFG.cidade || null;
   var OPS = (CID && CID.operadoras) || [];
   var REDE = CFG.rede || [];
+  var SUG = CFG.sugestoes || [];
   var CATS = { Hospital: 'Hospital', Clinica: 'Clínica', Lab: 'Laboratório', Imagem: 'Imagem / Diagnóstico' };
   var PAGE = 24;
 
@@ -158,8 +159,12 @@
           return sa - sb || b._c - a._c;
         }).slice(0, 8);
       opts = found.map(function (d) { return { id: d.id }; });
+      if (!REDE.length && SUG.length) {
+        SUG.filter(function (n) { return words.every(function (w) { return norm(n).indexOf(w) >= 0; }); }).slice(0, 8)
+          .forEach(function (n) { opts.push({ t: n, sug: 1 }); });
+      }
       var raw = input.value.trim().slice(0, 100);
-      if (!found.some(function (d) { return d._name === q; })) opts.push({ t: raw });
+      if (!found.some(function (d) { return d._name === q; }) && !opts.some(function (o) { return o.t && norm(o.t) === q; })) opts.push({ t: raw });
       box.innerHTML = opts.map(function (o, i) {
         if (o.id) {
           var d = BYID[o.id];
@@ -167,6 +172,11 @@
           return '<div class="opt" role="option" id="opt' + i + '" data-i="' + i + '" aria-selected="false"><div><div class="nm">' + esc(d.n) +
             '</div><div class="mt">' + esc(CATS[d.c] || d.c) + (d.b.length ? ' · ' + esc(d.b.join(', ')) : '') + ' · ' + d._c + ' de ' + OPS.length + ' planos</div></div>' +
             '<span class="add">' + (on ? 'Na lista ✓' : '+ Adicionar') + '</span></div>';
+        }
+        if (o.sug) {
+          var on2 = list.some(function (x) { return x.t && norm(x.t) === norm(o.t); });
+          return '<div class="opt" role="option" id="opt' + i + '" data-i="' + i + '" aria-selected="false"><div><div class="nm">' + esc(o.t) +
+            '</div><div class="mt">O especialista confere quais planos atendem</div></div><span class="add">' + (on2 ? 'Na lista ✓' : '+ Adicionar') + '</span></div>';
         }
         return '<div class="opt free" role="option" id="opt' + i + '" data-i="' + i + '" aria-selected="false"><div><div class="nm">Adicionar “' + esc(o.t) + '”</div>' +
           '<div class="mt">' + (MODE === 'rede' ? 'Não achou? Adicione assim mesmo e o especialista confere' : 'O especialista confere quais planos atendem') + '</div></div><span class="add">+ Adicionar</span></div>';
@@ -200,6 +210,20 @@
 
   function renderQuick() {
     var q = $('#quick');
+    if (q && !REDE.length && SUG.length) {
+      q.innerHTML = '<span class="l">Hospitais:</span>' + SUG.slice(0, 10).map(function (n, i) {
+        var on = list.some(function (x) { return x.t && norm(x.t) === norm(n); });
+        return '<button type="button" class="pill" data-s="' + i + '" aria-pressed="' + on + '">' + esc(n) + '</button>';
+      }).join('');
+      $$('.pill', q).forEach(function (b) {
+        b.onclick = function () {
+          var n = SUG[+b.dataset.s];
+          var i = list.findIndex(function (x) { return x.t && norm(x.t) === norm(n); });
+          if (i >= 0) removeAt(i); else addItem({ t: n });
+        };
+      });
+      return;
+    }
     if (!q || !REDE.length) return;
     var hs = REDE.filter(function (d) { return d.c === 'Hospital'; }).sort(function (a, b) { return b._c - a._c; }).slice(0, 8);
     q.innerHTML = '<span class="l">Hospitais:</span>' + hs.map(function (d) {

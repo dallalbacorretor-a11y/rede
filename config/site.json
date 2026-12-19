@@ -8,7 +8,6 @@
   "cnpj": "",
   "email": "",
   "instagram": "",
-
   "cidades": [
     {
       "slug": "curitiba",
@@ -16,10 +15,60 @@
       "uf": "PR",
       "regiao": "Curitiba e Região Metropolitana",
       "destaque": true,
-      "municipios": ["Curitiba", "São José dos Pinhais", "Pinhais", "Colombo", "Araucária", "Campo Largo", "Fazenda Rio Grande", "Almirante Tamandaré", "Piraquara", "Quatro Barras", "Campina Grande do Sul"],
-      "dados": null,
-      "operadoras": [],
-      "fontes": ""
+      "municipios": [
+        "Curitiba",
+        "São José dos Pinhais",
+        "Pinhais",
+        "Colombo",
+        "Araucária",
+        "Campo Largo",
+        "Fazenda Rio Grande",
+        "Almirante Tamandaré",
+        "Piraquara",
+        "Quatro Barras",
+        "Campina Grande do Sul"
+      ],
+      "dados": "dados/curitiba.csv",
+      "operadoras": [
+        {
+          "chave": "unimed",
+          "marca": "Unimed",
+          "produto": "",
+          "cor": "#00995d"
+        },
+        {
+          "chave": "amil",
+          "marca": "Amil",
+          "produto": "",
+          "cor": "#2a2abf"
+        },
+        {
+          "chave": "hapvida_clinipam",
+          "marca": "Hapvida Clinipam",
+          "produto": "",
+          "cor": "#157f9c"
+        },
+        {
+          "chave": "medsenior",
+          "marca": "MedSênior",
+          "produto": "",
+          "cor": "#7a3e9d"
+        },
+        {
+          "chave": "bradesco",
+          "marca": "Bradesco Saúde",
+          "produto": "",
+          "cor": "#a80a32"
+        },
+        {
+          "chave": "parana_clinicas",
+          "marca": "Paraná Clínicas",
+          "produto": "",
+          "cor": "#d26a00"
+        }
+      ],
+      "fontes": "",
+      "ativo": true
     },
     {
       "slug": "joinville",
@@ -27,16 +76,48 @@
       "uf": "SC",
       "regiao": "Joinville e região",
       "destaque": false,
-      "municipios": ["Joinville", "Araquari", "São Francisco do Sul", "Jaraguá do Sul", "Guaramirim"],
+      "municipios": [
+        "Joinville",
+        "Araquari",
+        "São Francisco do Sul",
+        "Jaraguá do Sul",
+        "Guaramirim"
+      ],
       "dados": "dados/joinville.csv",
       "operadoras": [
-        {"chave": "bradesco_nacional2", "marca": "Bradesco Saúde", "produto": "Nacional II", "cor": "#a80a32"},
-        {"chave": "bradesco_efetivo", "marca": "Bradesco Saúde", "produto": "Efetivo", "cor": "#c65c74"},
-        {"chave": "amil_prata", "marca": "Amil", "produto": "Prata", "cor": "#2a2abf"},
-        {"chave": "hapvida", "marca": "Hapvida", "produto": "", "cor": "#157f9c"},
-        {"chave": "nossa_saude", "marca": "Nossa Saúde", "produto": "", "cor": "#de6a15"}
+        {
+          "chave": "bradesco_nacional2",
+          "marca": "Bradesco Saúde",
+          "produto": "Nacional II",
+          "cor": "#a80a32"
+        },
+        {
+          "chave": "bradesco_efetivo",
+          "marca": "Bradesco Saúde",
+          "produto": "Efetivo",
+          "cor": "#c65c74"
+        },
+        {
+          "chave": "amil_prata",
+          "marca": "Amil",
+          "produto": "Prata",
+          "cor": "#2a2abf"
+        },
+        {
+          "chave": "hapvida",
+          "marca": "Hapvida",
+          "produto": "",
+          "cor": "#157f9c"
+        },
+        {
+          "chave": "nossa_saude",
+          "marca": "Nossa Saúde",
+          "produto": "",
+          "cor": "#de6a15"
+        }
       ],
-      "fontes": "Bradesco (jun/2026) · Amil Prata (ago/2026) · Hapvida (principais credenciados) · Nossa Saúde (rede oficial)"
+      "fontes": "Bradesco (jun/2026) · Amil Prata (ago/2026) · Hapvida (principais credenciados) · Nossa Saúde (rede oficial)",
+      "ativo": false
     },
     {
       "slug": "florianopolis",
@@ -44,12 +125,22 @@
       "uf": "SC",
       "regiao": "Grande Florianópolis",
       "destaque": false,
-      "municipios": ["Florianópolis", "São José", "Palhoça", "Biguaçu", "Santo Amaro da Imperatriz"],
+      "municipios": [
+        "Florianópolis",
+        "São José",
+        "Palhoça",
+        "Biguaçu",
+        "Santo Amaro da Imperatriz"
+      ],
       "dados": null,
       "operadoras": [],
-      "fontes": ""
+      "fontes": "",
+      "ativo": false
     }
   ],
-
-  "outras_regioes": ["Todo o Paraná", "Todo Santa Catarina", "Demais estados do Brasil"]
+  "outras_regioes": [
+    "Todo o Paraná",
+    "Todo Santa Catarina",
+    "Demais estados do Brasil"
+  ]
 }
