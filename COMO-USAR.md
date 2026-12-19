@@ -1,0 +1,37 @@
+# Comparador público de rede
+
+O site público fica em `publico/`. As ferramentas internas (`index.html`, `comparativo.html`, `mapa.html`) continuam como estavam.
+
+## Páginas
+- `publico/index.html`: página inicial, com as regiões (Curitiba em destaque) e um botão para outras cidades.
+- `publico/curitiba/`, `publico/joinville/`, `publico/florianopolis/`: uma página por região.
+  - **Com planilha de rede** (hoje só Joinville): busca, lista pessoal, ranking de planos, filtros por categoria, bairro e plano.
+  - **Sem planilha** (Curitiba e Florianópolis): o cliente monta a lista livre e envia ao especialista no WhatsApp.
+- `publico/privacidade/`: aviso de privacidade (LGPD).
+
+## Antes de divulgar
+Preencha em `config/site.json`:
+- `whatsapp`: número com DDD, por exemplo `41999999999` (obrigatório).
+- `marca`, `registro_susep`, `cnpj`, `email`, `instagram`.
+- `dominio`: endereço do site, por exemplo `https://www.suacorretora.com.br`. Ele gera o sitemap e o link canônico.
+
+Depois rode:
+
+    python3 scripts/gerar_site.py
+
+## Adicionar a rede de Curitiba (ou de qualquer cidade)
+1. Copie `dados/modelo.csv` para `dados/curitiba.csv` e abra no Excel ou no Google Sheets (separador `;`).
+2. Colunas:
+   - `nome`
+   - `categoria`: Hospital, Clinica, Lab ou Imagem
+   - `bairros`: separe vários com `|`
+   - `especialidades`
+   - uma coluna por plano, com `1` se aceita e `0` se não aceita
+3. Em `config/site.json`, na cidade Curitiba, preencha:
+   - `"dados": "dados/curitiba.csv"`
+   - `"operadoras"`: a `chave` de cada operadora é igual ao nome da coluna dela na planilha
+   - `"fontes"`: de onde a rede foi tirada e o mês
+4. Rode `python3 scripts/gerar_site.py`. A página muda sozinha para o modo comparador.
+
+## Métricas (opcional)
+Se o site tiver Google Analytics (gtag) ou Meta Pixel, os eventos `abrir_cotacao`, `enviar_whatsapp` e `Lead` já são registrados.

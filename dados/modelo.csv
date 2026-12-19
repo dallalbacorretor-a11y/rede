@@ -1,0 +1,4 @@
+nome;categoria;bairros;especialidades;operadora_1;operadora_2;operadora_3
+Hospital Exemplo;Hospital;Centro;;1;0;1
+Laboratório Exemplo;Lab;Centro | Batel;Análises clínicas;1;1;0
+Clínica Exemplo;Clinica;Água Verde;Cardiologia · Pediatria;0;1;1

@@ -1,0 +1,55 @@
+{
+  "marca": "Mazza Broker",
+  "slogan": "Corretora de planos de saúde · Curitiba, Joinville, Florianópolis e todo o Brasil",
+  "whatsapp": "",
+  "mensagem_padrao": "Olá! Vim pelo comparador de rede e quero uma cotação de plano de saúde.",
+  "dominio": "",
+  "registro_susep": "",
+  "cnpj": "",
+  "email": "",
+  "instagram": "",
+
+  "cidades": [
+    {
+      "slug": "curitiba",
+      "nome": "Curitiba",
+      "uf": "PR",
+      "regiao": "Curitiba e Região Metropolitana",
+      "destaque": true,
+      "municipios": ["Curitiba", "São José dos Pinhais", "Pinhais", "Colombo", "Araucária", "Campo Largo", "Fazenda Rio Grande", "Almirante Tamandaré", "Piraquara", "Quatro Barras", "Campina Grande do Sul"],
+      "dados": null,
+      "operadoras": [],
+      "fontes": ""
+    },
+    {
+      "slug": "joinville",
+      "nome": "Joinville",
+      "uf": "SC",
+      "regiao": "Joinville e região",
+      "destaque": false,
+      "municipios": ["Joinville", "Araquari", "São Francisco do Sul", "Jaraguá do Sul", "Guaramirim"],
+      "dados": "dados/joinville.csv",
+      "operadoras": [
+        {"chave": "bradesco_nacional2", "marca": "Bradesco Saúde", "produto": "Nacional II", "cor": "#a80a32"},
+        {"chave": "bradesco_efetivo", "marca": "Bradesco Saúde", "produto": "Efetivo", "cor": "#c65c74"},
+        {"chave": "amil_prata", "marca": "Amil", "produto": "Prata", "cor": "#2a2abf"},
+        {"chave": "hapvida", "marca": "Hapvida", "produto": "", "cor": "#157f9c"},
+        {"chave": "nossa_saude", "marca": "Nossa Saúde", "produto": "", "cor": "#de6a15"}
+      ],
+      "fontes": "Bradesco (jun/2026) · Amil Prata (ago/2026) · Hapvida (principais credenciados) · Nossa Saúde (rede oficial)"
+    },
+    {
+      "slug": "florianopolis",
+      "nome": "Florianópolis",
+      "uf": "SC",
+      "regiao": "Grande Florianópolis",
+      "destaque": false,
+      "municipios": ["Florianópolis", "São José", "Palhoça", "Biguaçu", "Santo Amaro da Imperatriz"],
+      "dados": null,
+      "operadoras": [],
+      "fontes": ""
+    }
+  ],
+
+  "outras_regioes": ["Todo o Paraná", "Todo Santa Catarina", "Demais estados do Brasil"]
+}
