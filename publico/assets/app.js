@@ -281,12 +281,13 @@
   var dlg = $('#lead');
   function buildMessage(f) {
     var L = [];
-    L.push(CFG.mensagem || 'Olá! Quero uma cotação de plano de saúde.');
+    L.push(window.RJ ? window.RJ.header : (CFG.mensagem || 'Olá! Quero uma cotação de plano de saúde.'));
     L.push('');
     if (f.nome) L.push('Nome: ' + f.nome);
     var tipo = f.tipo === 'empresa' ? 'Empresa / MEI' : f.tipo === 'familia' ? 'Minha família' : 'Para mim';
     L.push('Plano para: ' + tipo + (f.vidas ? ' · ' + f.vidas + (+f.vidas === 1 ? ' pessoa' : ' pessoas') : ''));
     if (f.cidade) L.push('Cidade: ' + f.cidade);
+    if (window.RJ) { var rl = window.RJ.lines(); if (rl.length) { L.push(''); L = L.concat(rl); } }
     if (list.length) {
       L.push('');
       L.push('Quero na rede:');
@@ -325,6 +326,7 @@
   }
   function openLead(src) {
     if (!dlg) return;
+    if (window.RJ) window.RJ.prefill($('#lead-form'));
     updatePreview();
     if (typeof dlg.showModal === 'function') dlg.showModal(); else dlg.setAttribute('open', '');
     setTimeout(function () { $('#lead-form').elements.nome.focus(); }, 30);

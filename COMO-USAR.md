@@ -43,3 +43,13 @@ plano "não atende" um hospital. Use 1 para aceita e 0 para não aceita.
 
 ## Métricas (opcional)
 Se o site tiver Google Analytics (gtag) ou Meta Pixel, os eventos `abrir_cotacao`, `enviar_whatsapp` e `Lead` já são registrados.
+
+## Raio-X do Reajuste (`publico/curitiba/reajuste/`)
+Calculadora para empresas e MEIs. O cliente informa operadora, número de pessoas, mensalidade, mês de aniversário e, se tiver,
+o reajuste da carta. Ele vê a nova mensalidade, quanto paga a mais por mês e em 12 meses, quanto falta para o reajuste e a janela
+ideal para comparar (60 a 30 dias antes). Depois envia tudo pelo WhatsApp.
+
+Índices das operadoras: em `config/site.json`, na cidade, em `reajuste.operadoras`, coloque o índice divulgado de cada operadora
+para contratos com menos de 30 pessoas (por exemplo `"unimed": 18.5`), além de `ciclo` (ex.: `"2026/2027"`) e `fonte`.
+Deixe `null` para a operadora sem índice: nesse caso o site usa o número que o cliente digitar ou mostra os cenários de `cenarios`
+(10%, 15% e 20%), sempre marcados como simulação.

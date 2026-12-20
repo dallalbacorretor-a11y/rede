@@ -185,3 +185,31 @@ fieldset.f{border:0;padding:0;margin:0}
 .preview{background:var(--panel-2);border:1px solid var(--line);border-radius:11px;padding:10px 12px;font-size:12.5px;color:var(--ink-soft);white-space:pre-wrap;max-height:150px;overflow:auto}
 .lgpd{font-size:11.5px;color:var(--muted);margin:0}
 .err{color:#b3261e;font-size:12.5px;font-weight:600;margin-top:4px}
+
+/* Raio-X do Reajuste */
+.rj{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:22px;align-items:start}
+@media(max-width:900px){.rj{grid-template-columns:1fr}}
+.rj-form{padding:20px;display:grid;gap:14px}
+.rj-form .row2{gap:12px}
+.hint{font-size:12.5px;color:var(--muted);margin-top:5px}
+.rj-res{padding:20px}
+.rj-res h2{font-size:22px}
+.rj-cap{margin:4px 0 14px;color:var(--ink-soft);font-size:14.5px}
+.rj-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.rj-k{background:var(--panel-2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:grid;gap:2px}
+.rj-k span{font-size:12.5px;color:var(--ink-soft);font-weight:600}
+.rj-k b{font-size:clamp(20px,3vw,26px);letter-spacing:-.02em;line-height:1.15}
+.rj-k small{font-size:12px;color:var(--muted)}
+.rj-hot{background:var(--gold-soft);border-color:#e3cf9f}
+.rj-hot b{color:#6b4c0c}
+.rj-sc{display:grid;gap:12px}
+.rj-row{background:var(--panel-2);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.rj-top{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.rj-top b{font-size:20px}
+.rj-top span{font-weight:700;color:var(--ink-soft)}
+.rj-row small{display:block;margin-top:6px;color:var(--ink-soft);font-size:13px}
+.rj-when{margin-top:14px;background:#eef2f7;border-radius:12px;padding:12px 14px;font-size:14px;color:#21344a}
+.rj-notes{margin:14px 0 0;padding-left:18px;color:var(--muted);font-size:12.5px;display:grid;gap:4px}
+.rj-empty{padding:22px;text-align:center;color:var(--muted);border:1px dashed var(--line-strong);border-radius:12px}
+.rj-cta{margin-top:16px;display:grid;gap:6px}
+.rj-cta .btn{width:100%}

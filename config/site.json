@@ -68,7 +68,25 @@
         }
       ],
       "fontes": "",
-      "ativo": true
+      "ativo": true,
+      "reajuste": {
+        "ativo": true,
+        "ciclo": "",
+        "fonte": "",
+        "cenarios": [
+          10,
+          15,
+          20
+        ],
+        "operadoras": {
+          "unimed": null,
+          "amil": null,
+          "hapvida_clinipam": null,
+          "medsenior": null,
+          "bradesco": null,
+          "parana_clinicas": null
+        }
+      }
     },
     {
       "slug": "joinville",

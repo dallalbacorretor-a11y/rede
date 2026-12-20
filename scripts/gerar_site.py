@@ -81,14 +81,18 @@ ICON_LUPA = ('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-
              '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>')
 
 
-def pagina(cfg, *, titulo, descricao, caminho, modo, corpo, dados_js, cidade_atual=None, extra_head=""):
-    pre = "../" if caminho else ""
+def pagina(cfg, *, titulo, descricao, caminho, modo, corpo, dados_js, cidade_atual=None, extra_head="", scripts=(), atual=""):
+    pre = "../" * caminho.count("/")
     canon = ""
     if cfg.get("dominio"):
         canon = f'<link rel="canonical" href="{e(cfg["dominio"].rstrip("/") + "/" + caminho)}">'
     nav = "".join(
-        f'<a class="city" href="{pre}{c["slug"]}/"{" aria-current=page" if cidade_atual and c["slug"] == cidade_atual["slug"] else ""}>{e(c["nome"])}</a>'
+        f'<a class="city" href="{pre}{c["slug"]}/"{" aria-current=page" if caminho == c["slug"] + "/" else ""}>{e(c["nome"])}</a>'
         for c in cfg["cidades"])
+    nav += "".join(
+        f'<a class="city" href="{pre}{c["slug"]}/reajuste/"{" aria-current=page" if caminho == c["slug"] + "/reajuste/" else ""}>'
+        f'{"Raio-X do Reajuste" if len(cfg["cidades"]) == 1 else "Reajuste " + e(c["nome"])}</a>'
+        for c in cfg["cidades"] if (c.get("reajuste") or {}).get("ativo"))
     return f"""<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -116,9 +120,10 @@ def pagina(cfg, *, titulo, descricao, caminho, modo, corpo, dados_js, cidade_atu
 {rodape(cfg, pre, cidade_atual)}
 <div class="mbar"><div class="info" id="mbar-info"><b>Cotação sem compromisso</b>Fale com um especialista no WhatsApp</div>
   <a class="btn btn-wa" href="#" data-lead="barra">{ICON_WA}WhatsApp</a></div>
-{modal(cfg, cidade_atual)}
+{modal(cfg, cidade_atual, pre)}
 <div class="sr" aria-live="polite" id="live"></div>
 <script type="application/json" id="cfg">{json_script(dados_js)}</script>
+{"".join(f'<script src="{pre}assets/{s}" defer></script>' for s in scripts)}
 <script src="{pre}assets/app.js" defer></script>
 </body>
 </html>
@@ -144,7 +149,7 @@ def rodape(cfg, pre, cidade):
 </div></footer>"""
 
 
-def modal(cfg, cidade):
+def modal(cfg, cidade, pre):
     if cidade:
         ops = "".join(f"<option>{e(m)}</option>" for m in cidade["municipios"])
         campo_cidade = f"""<div class="f"><label for="l-cid">Cidade</label>
@@ -172,7 +177,7 @@ def modal(cfg, cidade):
     <div class="err" id="lead-err" role="alert"></div>
     <button class="btn btn-wa" type="submit">{ICON_WA}Abrir WhatsApp</button>
     <p class="lgpd">Nada é gravado neste site: a mensagem só é enviada se você tocar em enviar no WhatsApp.
-      Seus dados são usados apenas para a cotação. <a href="{'../' if cidade else ''}privacidade/">Privacidade</a>.</p>
+      Seus dados são usados apenas para a cotação. <a href="{pre}privacidade/">Privacidade</a>.</p>
   </form>
 </dialog>"""
 
@@ -301,6 +306,10 @@ def pagina_cidade(cfg, cidade):
     <div>
       {'' if com_rede else '<div class="panel" style="padding:20px"><h2>Atendemos ' + e(regiao) + '</h2><p class="sec-sub" style="margin-bottom:6px">Cotação para pessoa física, família, MEI e empresas.</p><div class="chips-mun">' + muni + '</div></div>'}
       {'<div class="panel" style="padding:20px"><h2 style="font-size:21px">Por que começar pela rede?</h2><p class="sec-sub" style="margin:0">Dois planos com preço parecido podem ter redes muito diferentes. Quem descobre isso na hora de usar já está doente. Aqui você descobre antes.</p></div>' if com_rede else ''}
+      {('<a class="panel" href="reajuste/" style="display:block;padding:20px;margin-top:16px;text-decoration:none;color:inherit;border:2px solid var(--gold)">'
+        '<div class="eyebrow">Empresas e MEI</div><h2 style="font-size:21px;margin-top:6px">O reajuste do seu plano está chegando?</h2>'
+        '<p class="sec-sub" style="margin:0 0 8px">Calcule em um minuto quanto ele custa em 12 meses e quando é a hora de comparar.</p>'
+        '<span style="font-weight:700;color:var(--accent)">Fazer o Raio-X do Reajuste →</span></a>') if (cidade.get("reajuste") or {}).get("ativo") else ''}
     </div>
     {lado(cidade, com_rede)}
   </div>
@@ -323,6 +332,81 @@ def pagina_cidade(cfg, cidade):
     area = [{"@type": "City", "name": m} for m in cidade["municipios"]]
     return pagina(cfg, titulo=titulo, descricao=desc, caminho=f"{cidade['slug']}/", modo="rede" if com_rede else "consultoria",
                   corpo=corpo, dados_js=dados_js, cidade_atual=cidade, extra_head=json_ld(cfg, area))
+
+
+MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"]
+
+
+def pagina_reajuste(cfg, cidade):
+    rj = cidade["reajuste"]
+    nome, regiao = cidade["nome"], cidade["regiao"]
+    pub = {k: v for k, v in (rj.get("operadoras") or {}).items() if isinstance(v, (int, float))}
+    if not pub:
+        avisos.append(f"Reajuste {nome}: nenhum índice de operadora em config/site.json; a página usa o índice digitado pelo cliente ou cenários")
+    tabela = ""
+    if pub:
+        linhas = "".join(f"<tr><td>{e(o['marca'])}</td><td>{str(pub[o['chave']]).replace('.', ',')}%</td></tr>"
+                         for o in cidade["operadoras"] if o["chave"] in pub)
+        tabela = (f"<details><summary>Índices divulgados pelas operadoras{(' · ciclo ' + e(rj['ciclo'])) if rj.get('ciclo') else ''}</summary>"
+                  f"<table class='seo-table'><thead><tr><th>Operadora</th><th>Contratos com menos de 30 pessoas</th></tr></thead><tbody>{linhas}</tbody></table>"
+                  f"<p>{('Fonte: ' + e(rj['fonte']) + '. ') if rj.get('fonte') else ''}Confirme sempre na carta de reajuste do seu contrato.</p></details>")
+    faq_itens = [
+        ("Quando o plano empresarial é reajustado?", "Uma vez por ano, no mês de aniversário do contrato, que é o mês em que ele começou. "
+         "Quem muda de faixa etária também tem um aumento próprio, previsto no contrato."),
+        ("Como é definido o reajuste de empresas pequenas?", "Contratos com menos de 30 pessoas entram num agrupamento (pool) da operadora. "
+         "Todos os contratos do grupo recebem o mesmo índice, que a operadora precisa divulgar."),
+        ("Vale a pena trocar de plano antes do reajuste?", "Depende da rede e do preço das alternativas para a sua empresa. "
+         "O ideal é comparar entre 60 e 30 dias antes do aniversário, conferindo hospitais, carências e valores por faixa etária."),
+        ("MEI pode ter plano empresarial?", "Sim. Planos empresariais podem ser contratados com CNPJ de MEI, normalmente a partir de 2 pessoas."),
+    ]
+    faq_html = "".join(f"<details><summary>{e(q)}</summary><p>{e(a)}</p></details>" for q, a in faq_itens)
+    corpo = f"""<section class="hero" style="padding-bottom:10px"><div class="wrap">
+  <div class="eyebrow">Raio-X do Reajuste · Empresas e MEI · {e(regiao)}</div>
+  <h1>Quanto o reajuste do plano vai <em>custar para a sua empresa</em>?</h1>
+  <p class="lead">Em um minuto, veja quanto a mensalidade sobe, quanto isso pesa em 12 meses e quando é a hora de comparar alternativas.</p>
+</div></section>
+<section class="sec" style="padding-top:14px"><div class="wrap"><div class="rj">
+  <form class="panel rj-form" id="rj-form" onsubmit="return false" aria-labelledby="rj-ft">
+    <h2 id="rj-ft" style="font-size:21px;margin:0">Seu plano hoje</h2>
+    <div class="row2">
+      <div class="f"><label for="rj-op">Operadora atual</label><select id="rj-op"></select></div>
+      <div class="f"><label for="rj-tipo">Tipo de contrato</label><select id="rj-tipo">
+        <option value="empresarial">Empresarial / MEI</option><option value="adesao">Por adesão</option></select></div>
+    </div>
+    <div class="row2">
+      <div class="f"><label for="rj-vidas">Pessoas no plano</label><input id="rj-vidas" type="number" min="1" max="9999" inputmode="numeric" placeholder="Ex.: 6"></div>
+      <div class="f"><label for="rj-valor">Mensalidade total (R$)</label><input id="rj-valor" inputmode="decimal" placeholder="Ex.: 3.800,00" autocomplete="off"></div>
+    </div>
+    <div class="f"><label for="rj-mes">Mês de aniversário do contrato</label><select id="rj-mes"></select>
+      <div class="hint">É o mês em que o contrato começou. O reajuste anual vem nesse mês.</div></div>
+    <div class="f"><label for="rj-pct">Reajuste anunciado (%) <span style="font-weight:500;color:var(--muted)">opcional</span></label>
+      <input id="rj-pct" inputmode="decimal" placeholder="Ex.: 18,5" autocomplete="off">
+      <div class="hint" id="rj-pub"></div></div>
+  </form>
+  <div class="panel rj-res" aria-live="polite">
+    <h2>O impacto no seu caixa</h2>
+    <div id="rj-out"></div>
+    <div class="rj-cta">
+      <a class="btn btn-wa" href="#" data-lead="reajuste">{ICON_WA}Quero alternativas antes do reajuste</a>
+      <p class="note" style="font-size:12px;color:var(--muted);text-align:center;margin:0">Comparamos rede, carências e valores. Sem compromisso.</p>
+    </div>
+  </div>
+</div></div></section>
+<section class="sec"><div class="wrap">
+  <h2>Como funciona</h2><p class="sec-sub">Reajuste não é surpresa: ele tem data marcada. Quem compara antes negocia melhor.</p>
+  <div class="steps">
+    <div class="step"><b>1</b><h3>Faça o Raio-X</h3><p>Veja quanto o reajuste custa por mês e em 12 meses, e quanto falta para ele chegar.</p></div>
+    <div class="step"><b>2</b><h3>Compare antes da data</h3><p>Um especialista levanta alternativas com a rede que sua equipe usa, entre 60 e 30 dias antes do aniversário.</p></div>
+    <div class="step"><b>3</b><h3>Decida com números</h3><p>Ficar, trocar de produto ou trocar de operadora: você decide vendo rede, carências e preço lado a lado.</p></div>
+  </div></div></section>
+<section class="sec"><div class="wrap" style="max-width:820px"><h2>Perguntas frequentes</h2>{tabela}{faq_html}</div></section>"""
+    dados_js = {"whatsapp": cfg["whatsapp"], "mensagem": cfg.get("mensagem_padrao"),
+                "cidade": {k: cidade[k] for k in ("slug", "nome", "regiao", "municipios", "operadoras")}, "rede": [],
+                "reajuste": {"operadoras": pub, "ciclo": rj.get("ciclo", ""), "cenarios": rj.get("cenarios") or [10, 15, 20]}}
+    return pagina(cfg, titulo=f"Reajuste do plano de saúde empresarial em {nome}: calcule o impacto" + (f" | {cfg['marca']}" if cfg["_tem_marca"] else ""),
+                  descricao=f"Calcule quanto o reajuste do plano de saúde da sua empresa ou MEI vai custar por mês e em 12 meses, e receba alternativas em {regiao}.",
+                  caminho=f"{cidade['slug']}/reajuste/", modo="reajuste", corpo=corpo, dados_js=dados_js, cidade_atual=cidade,
+                  scripts=("reajuste.js",))
 
 
 def pagina_hub(cfg):
@@ -404,10 +488,13 @@ def main():
     arquivos = {"index.html": inicio, "privacidade/index.html": pagina_privacidade(cfg)}
     for c in cfg["cidades"]:
         arquivos[f"{c['slug']}/index.html"] = pagina_cidade(cfg, c)
+        if (c.get("reajuste") or {}).get("ativo"):
+            arquivos[f"{c['slug']}/reajuste/index.html"] = pagina_reajuste(cfg, c)
     robots = "User-agent: *\nAllow: /\n"
     if cfg.get("dominio"):
         base = cfg["dominio"].rstrip("/")
-        urls = [""] + [f"{c['slug']}/" for c in cfg["cidades"]]
+        urls = [""] + [f"{c['slug']}/" for c in cfg["cidades"]] + [
+            f"{c['slug']}/reajuste/" for c in cfg["cidades"] if (c.get("reajuste") or {}).get("ativo")]
         arquivos["sitemap.xml"] = ('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
                                    "".join(f"  <url><loc>{e(base + '/' + u)}</loc><lastmod>{date.today().isoformat()}</lastmod></url>\n" for u in urls) +
                                    "</urlset>\n")
